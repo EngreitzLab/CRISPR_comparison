@@ -142,7 +142,7 @@ n_pos <- applyCellTypes(merged, .fun = calcNPos, pos_col = pos_col)
 pct_pos <- applyCellTypes(merged, .fun = calcPctPos, pos_col = pos_col)
 
 # get number of tested enhancer gene pairs in merged data and create title for PR plot
-n_pairs <- applyCellTypes(merged, .fun = function(df) n_distinct(df$name) )
+n_pairs <- applyCellTypes(merged, .fun = function(df) nrow(distinct(df, name, ExperimentCellType)) )
 pr_title <- paste0(snakemake@wildcards$comparison, " (", unlist(n_pairs[names(pr)]), " pairs)")
 
 # make PRC plots

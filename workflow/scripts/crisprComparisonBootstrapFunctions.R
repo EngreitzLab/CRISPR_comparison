@@ -26,6 +26,11 @@ convertMergedForBootstrap <- function(merged, pred_config, pos_col = "Regulated"
   # get inverse predictors
   inverse_preds <- pred_config[pred_config$inverse_predictor == TRUE, ][["pred_uid"]]
   
+  # make E-G pair identifiers unique across cell types (needed for combined cell type sets)
+  if ("ExperimentCellType" %in% colnames(merged)) {
+    merged <- mutate(merged, name = paste(name, ExperimentCellType, sep = "|"))
+  }
+
   # extract relevant columns from merged data
   merged <- merged %>% 
     select(name, Regulated = all_of(pos_col), weight = all_of(weight_col), pred_uid, pred_value)
