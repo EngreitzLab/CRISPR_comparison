@@ -159,6 +159,27 @@ filterPredictionsTSS <- function(pred_list, tss_annot, summary_file) {
   
 }
 
+#' Combine prediction files per predictor
+#' 
+#' Combine all files of each predictor (e.g. files for multiple cell types) into one table per
+#' predictor. Columns are matched by name and columns missing in some files of a predictor are filled
+#' with NA. Since differing columns between files of a predictor could indicate an error, a warning
+#' is raised if this is the case.
+#' 
+#' @param pred_list List containing predictions for all predictors, with a list of tables (one per
+#'   file) for each predictor, as returned by loadPredictions().
+combinePredictionFiles <- function(pred_list) {
+  
+  # combine all predictor files per predictor 
+  pred_ids <- structure(names(pred_list), names = names(pred_list))
+  pred_list <- lapply(pred_ids, FUN = function(x, pred_list) {
+    combine_pred_files(pred_list[[x]], pred_id = x)
+  }, pred_list = pred_list)
+  
+  return(pred_list)
+  
+}
+
 #' Toggle baseline predictors on or off for benchmarks
 #' 
 #' Set internal baseline predictors on predictor config table on or off to include in benchmarks.
@@ -191,6 +212,19 @@ toggleBaselinePredictors <- function(pred_config, on = NULL, off = NULL) {
 loadGeneExpr <- function(...) {
   expr <- rbindlist(lapply(..., FUN = fread))
   return(expr)
+}
+
+## Functions to combine prediction files -----------------------------------------------------------
+
+# combine all files of one predictor, raising a warning if files have different columns
+combine_pred_files <- function(pred, pred_id) {
+  cols <- lapply(pred, FUN = colnames)
+  if (!all(vapply(cols, FUN = setequal, cols[[1]], FUN.VALUE = logical(1)))) {
+    diff_cols <- setdiff(Reduce(union, cols), Reduce(intersect, cols))
+    warning("Files for predictor '", pred_id, "' have different columns. Missing values are ",
+            "filled with NA for columns: ", paste(diff_cols, collapse = ", "), call. = FALSE)
+  }
+  rbindlist(pred, use.names = TRUE, fill = TRUE)
 }
 
 ## Functions to load predictions from different formats --------------------------------------------

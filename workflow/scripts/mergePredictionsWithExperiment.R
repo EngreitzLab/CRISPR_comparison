@@ -54,8 +54,9 @@ if (snakemake@params$filter_tss == TRUE) {
   pred_list <- filterPredictionsTSS(pred_list, tss_annot = tss_annot, summary_file = tss_filt_file)
 }
 
-# combine files per predictor, if files for multiple cell types were provided
-pred_list <- lapply(pred_list, FUN = rbindlist)
+# combine files per predictor, if files for multiple cell types were provided (raises a warning if
+# files of a predictor have different columns)
+pred_list <- combinePredictionFiles(pred_list)
 
 # load optional cell mapping files if provided
 ct_map_files <- config$cell_type_mapping
